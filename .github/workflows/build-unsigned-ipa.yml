@@ -27,14 +27,14 @@ jobs:
           swift --version
           xcodebuild -list -project CYBERPINBALL.xcodeproj
 
-      # 用 -target 而不是 -scheme：工程里没有共享 scheme，CI 不会自动生成。
+      # 共享 scheme 已提交到 xcshareddata，-derivedDataPath 需要配合 -scheme。
       # CODE_SIGNING_ALLOWED=NO 让链接阶段跳过签名，产出可直接被侧载工具重签的 .app。
       - name: Build unsigned app
         run: |
           set -euo pipefail
           xcodebuild \
             -project CYBERPINBALL.xcodeproj \
-            -target CYBERPINBALL \
+            -scheme CYBERPINBALL \
             -configuration Release \
             -sdk iphoneos \
             -derivedDataPath "$PWD/build/DerivedData" \
