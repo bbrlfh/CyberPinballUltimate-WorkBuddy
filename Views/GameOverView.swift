@@ -10,7 +10,7 @@ struct GameOverView: View {
         ZStack {
             Color.black.opacity(0.7).ignoresSafeArea()
             VStack(spacing: 20) {
-                GlitchTitle("GAME OVER", size: 30, color: AppColors.red)
+                GlitchTitle(text: "GAME OVER", size: 30, color: AppColors.red)
                 Text("本局得分")
                     .font(.system(size: 13, design: .monospaced))
                     .foregroundColor(.white.opacity(0.7))

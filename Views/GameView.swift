@@ -134,8 +134,8 @@ struct GameView: View {
                 Button {
                     if !gs.isFiring {
                         gs.isFiring = true
-                        board.launch { [weak self] in
-                            DispatchQueue.main.async { self?.gs.isFiring = false }
+                        board.launch {
+                            DispatchQueue.main.async { gs.isFiring = false }
                         }
                         SynthSoundManager.shared.play(.launch)
                     }
