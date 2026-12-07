@@ -35,11 +35,11 @@
                             <constraint firstItem="LS-title" firstAttribute="centerX" secondItem="Ze5-6b-2t3" secondAttribute="centerX" id="LS-cx"/>
                             <constraint firstItem="LS-title" firstAttribute="centerY" secondItem="Ze5-6b-2t3" secondAttribute="centerY" id="LS-cy"/>
                             <constraint firstItem="LS-title" firstAttribute="leading" secondItem="6Tk-OE-BBY" secondAttribute="leading" constant="16" id="LS-lead"/>
-                            <constraint firstItem="6Tk-OE-BBY" secondAttribute="trailing" secondItem="LS-title" secondAttribute="trailing" constant="16" id="LS-trail"/>
+                            <constraint firstItem="LS-title" firstAttribute="trailing" secondItem="6Tk-OE-BBY" secondAttribute="trailing" constant="-16" id="LS-trail"/>
                             <constraint firstItem="LS-sub" firstAttribute="centerX" secondItem="Ze5-6b-2t3" secondAttribute="centerX" id="LS-subcx"/>
                             <constraint firstItem="LS-sub" firstAttribute="top" secondItem="LS-title" secondAttribute="bottom" constant="8" id="LS-subtop"/>
                             <constraint firstItem="LS-sub" firstAttribute="leading" secondItem="6Tk-OE-BBY" secondAttribute="leading" constant="16" id="LS-sublead"/>
-                            <constraint firstItem="6Tk-OE-BBY" secondAttribute="trailing" secondItem="LS-sub" secondAttribute="trailing" constant="16" id="LS-subtrail"/>
+                            <constraint firstItem="LS-sub" firstAttribute="trailing" secondItem="6Tk-OE-BBY" secondAttribute="trailing" constant="-16" id="LS-subtrail"/>
                         </constraints>
                     </view>
                 </viewController>
