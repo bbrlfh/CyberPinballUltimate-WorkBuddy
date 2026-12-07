@@ -244,21 +244,41 @@ private struct SpriteKitContainer: UIViewRepresentable {
     let scene: CyberPinballScene
     let paused: Bool
 
-    func makeUIView(context: Context) -> SKView {
-        let view = SKView(frame: .zero)
+    func makeUIView(context: Context) -> PinballSKView {
+        let view = PinballSKView(frame: .zero)
         view.backgroundColor = .black
         view.ignoresSiblingOrder = true
         view.showsFPS = false
         view.showsNodeCount = false
-        view.presentScene(scene)
+        view.pinballScene = scene
         return view
     }
 
-    func updateUIView(_ uiView: SKView, context: Context) {
+    func updateUIView(_ uiView: PinballSKView, context: Context) {
         scene.isPaused = paused
     }
 
-    static func dismantleUIView(_ uiView: SKView, coordinator: ()) {
+    static func dismantleUIView(_ uiView: PinballSKView, coordinator: ()) {
         uiView.presentScene(nil)
+    }
+}
+
+/// 自定义 SKView：SwiftUI 首次布局时 view 的 bounds 可能是 .zero，
+/// 若此时就 presentScene，aspectFit 会算出错位缩放（台面被放大裁到左下角）。
+/// 改为在 layoutSubviews 拿到真实尺寸后再 present，并在尺寸变化时同步。
+private final class PinballSKView: SKView {
+    weak var pinballScene: CyberPinballScene?
+    private var didPresent = false
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        guard bounds.width > 0, bounds.height > 0, let scene = pinballScene else { return }
+
+        if !didPresent {
+            scene.size = TableLayout.size
+            scene.scaleMode = .aspectFit
+            presentScene(scene)
+            didPresent = true
+        }
     }
 }

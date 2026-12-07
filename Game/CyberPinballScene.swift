@@ -47,6 +47,9 @@ final class CyberPinballScene: SKScene, SKPhysicsContactDelegate {
         self.state = state
         self.manager = manager
         super.init(size: TableLayout.size)
+        // 场景内容全部以 (0,0) 为中心布局，锚点必须锁定中心。
+        // 侧载环境下曾因锚点漂移导致台面偏移到左下角被裁切，这里显式钉死。
+        self.anchorPoint = CGPoint(x: 0.5, y: 0.5)
         self.scaleMode = .aspectFit
         self.backgroundColor = .black
     }
