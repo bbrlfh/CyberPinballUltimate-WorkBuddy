@@ -1,0 +1,31 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# Xcode
+xcuserdata/
+*.xcuserstate
+*.xcscmblueprint
+project.xcworkspace/xcuserdata/
+DerivedData/
+build/
+*.xcarchive
+*.ipa
+*.app
+
+# Signing material — never commit certificates or profiles
+*.p12
+*.p8
+*.pem
+*.cer
+*.key
+*.mobileprovision
+*.provisionprofile
+.signing/
+.env
+
+# Package managers / tooling
+.swiftpm/
+.build/
