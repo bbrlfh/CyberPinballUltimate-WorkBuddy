@@ -40,12 +40,14 @@ final class GameManager: ObservableObject {
         credits = defaults.integer(forKey: Key.credits)
 
         let savedSkins = Self.decode([BallSkin].self, Key.skins) ?? []
-        unlockedSkins = Set(savedSkins + [.electricCore])
-        selectedSkin = Self.decode(BallSkin.self, Key.skin).flatMap { unlockedSkins.contains($0) ? $0 : nil } ?? .electricCore
+        let skins = Set(savedSkins + [.electricCore])
+        unlockedSkins = skins
+        selectedSkin = Self.decode(BallSkin.self, Key.skin).flatMap { skins.contains($0) ? $0 : nil } ?? .electricCore
 
         let savedBackgrounds = Self.decode([BackgroundTheme].self, Key.backgrounds) ?? []
-        unlockedBackgrounds = Set(savedBackgrounds + [.nightCity])
-        selectedBackground = Self.decode(BackgroundTheme.self, Key.background).flatMap { unlockedBackgrounds.contains($0) ? $0 : nil } ?? .nightCity
+        let backgrounds = Set(savedBackgrounds + [.nightCity])
+        unlockedBackgrounds = backgrounds
+        selectedBackground = Self.decode(BackgroundTheme.self, Key.background).flatMap { backgrounds.contains($0) ? $0 : nil } ?? .nightCity
 
         upgradeLevels = Self.decode([String: Int].self, Key.upgrades) ?? [:]
         unlockedAchievements = Set(Self.decode([String].self, Key.achievements) ?? [])

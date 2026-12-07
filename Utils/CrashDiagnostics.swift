@@ -16,7 +16,8 @@ final class CrashDiagnostics {
             调用栈:
             \(symbols)
             """
-            UserDefaults.standard.set(report, forKey: storageKey)
+            // C 函数指针不能捕获上下文，这里必须用字面 key。
+            UserDefaults.standard.set(report, forKey: "cp.lastCrashReport")
         }
     }
 
