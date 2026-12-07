@@ -2,60 +2,49 @@ import Foundation
 import SwiftUI
 
 struct ContentView: View {
-    @State private var selectedMode: GameMode = .classic
-    @State private var activeState: GameState?
-    @State private var showGame = false
-    @State private var showGameOver = false
-    @State private var showGarage = false
-    @State private var showAchievements = false
-    @State private var showSettings = false
+    @State private var tab: Int = 0
 
     var body: some View {
-        ZStack {
-            MainMenuView(selectedMode: $selectedMode,
-                         onStart: startGame,
-                         onGarage: { showGarage = true },
-                         onAchievements: { showAchievements = true },
-                         onSettings: { showSettings = true })
-        }
-        .sheet(isPresented: $showGarage) { GarageView() }
-        .sheet(isPresented: $showAchievements) { AchievementsView() }
-        .sheet(isPresented: $showSettings) { SettingsView() }
-        .fullScreenCover(isPresented: $showGame) {
-            if let activeState {
-                GameView(state: activeState, mode: selectedMode, onFinish: finishGame)
+        ZStack(alignment: .bottom) {
+            TabView(selection: $tab) {
+                MainMenuView()
+                    .tag(0)
+                GarageView()
+                    .tag(1)
+                SettingsView()
+                    .tag(2)
             }
-        }
-        .fullScreenCover(isPresented: $showGameOver) {
-            if let activeState {
-                GameOverView(state: activeState,
-                             mode: selectedMode,
-                             onRestart: startGame,
-                             onMenu: returnToMenu)
+            .tabViewStyle(.page(indexDisplayMode: .never))
+
+            // 自定义底部导航
+            HStack {
+                tabButton(index: 0, icon: "house.fill", title: "首页")
+                Spacer()
+                tabButton(index: 1, icon: "bag.fill", title: "商城")
+                Spacer()
+                tabButton(index: 2, icon: "face.smiling.fill", title: "我的")
             }
+            .padding(.horizontal, 40)
+            .padding(.vertical, 12)
+            .background(Color.white)
+            .shadow(color: .black.opacity(0.1), radius: 8, x: 0, y: -3)
         }
-        .statusBar(hidden: showGame || showGameOver)
+        .edgesIgnoringSafeArea(.bottom)
     }
 
-    private func startGame() {
-        let state = GameState()
-        activeState = state
-        showGarage = false
-        showAchievements = false
-        showSettings = false
-        showGameOver = false
-        showGame = true
-    }
-
-    private func finishGame() {
-        showGame = false
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
-            showGameOver = true
+    private func tabButton(index: Int, icon: String, title: String) -> some View {
+        Button {
+            tab = index
+        } label: {
+            VStack(spacing: 4) {
+                Image(systemName: icon)
+                    .font(.system(size: 20))
+                Text(title)
+                    .font(.system(size: 10, weight: .semibold))
+            }
+            .foregroundColor(tab == index ? AppColors.purpleTop : .gray)
+            .frame(minWidth: 56)
         }
-    }
-
-    private func returnToMenu() {
-        showGameOver = false
-        activeState = nil
+        .buttonStyle(.plain)
     }
 }

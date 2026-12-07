@@ -1,63 +1,37 @@
 import Foundation
-import SwiftUI
 
-enum GameMode: String, CaseIterable, Identifiable, Codable {
-    case classic
-    case timeAttack
-    case bossRaid
+enum GameMode: String, CaseIterable, Identifiable {
+    case crazy = "疯狂弹珠"
+    case speed = "极速模式"
 
     var id: String { rawValue }
 
-    var title: String {
+    var subtitle: String {
         switch self {
-        case .classic: return "经典模式"
-        case .timeAttack: return "限时狂飙"
-        case .bossRaid: return "BOSS 攻坚战"
+        case .crazy: return "疯狂玩法，心跳加速"
+        case .speed: return "极速数码版，流畅不卡顿"
         }
     }
 
-    var englishTitle: String {
+    // 底部槽位倍率，从中心向两侧递减（中心最高）
+    var slotMultipliers: [Int] {
         switch self {
-        case .classic: return "CLASSIC"
-        case .timeAttack: return "TIME ATTACK"
-        case .bossRaid: return "BOSS RAID"
+        case .crazy: return [1, 5, 20, 100, 20, 5, 1]
+        case .speed: return [1, 2, 5, 10, 20, 10, 5, 2, 1]
         }
     }
 
-    var tagline: String {
+    var pegRows: Int {
         switch self {
-        case .classic: return "3 颗球 · 任务挑战 · 传统计分"
-        case .timeAttack: return "120 秒无限球 · 掉球 -5 秒 · 连击归零"
-        case .bossRaid: return "破盾 → 直击本体 · 每 25 秒 EMP 干扰"
+        case .crazy: return 8
+        case .speed: return 10
         }
     }
 
-    var detail: String {
+    var cardSymbol: String {
         switch self {
-        case .classic:
-            return "三颗弹珠打完全部机关。点亮 C/Y/B 提升本局倍率，集满过载条触发 CYBER OVERDRIVE 双球乱斗。"
-        case .timeAttack:
-            return "倒计时 120 秒，弹珠无限。掉球只扣 5 秒并重置连击，冲分靠的是对虫洞与风车通道的连续掌控。"
-        case .bossRaid:
-            return "全息 AI Boss 带护盾与血条。击打骇客靶板与顶部倍率通道削盾，破盾后直撞本体造成巨额伤害。"
-        }
-    }
-
-    var accent: String {
-        switch self {
-        case .classic: return "#19E7FF"
-        case .timeAttack: return "#FF2BB8"
-        case .bossRaid: return "#B14CFF"
-        }
-    }
-
-    var accentColor: Color { Color(hex: accent) }
-
-    var symbol: String {
-        switch self {
-        case .classic: return "circle.circle"
-        case .timeAttack: return "timer"
-        case .bossRaid: return "cpu"
+        case .crazy: return "gamecontroller.fill"
+        case .speed: return "bolt.fill"
         }
     }
 }

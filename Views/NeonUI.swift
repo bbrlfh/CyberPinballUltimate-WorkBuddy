@@ -1,179 +1,118 @@
 import Foundation
 import SwiftUI
 
-extension Color {
-    init(hex: String) {
-        self.init(UIColor(hex: hex))
-    }
-}
-
-enum AppPalette {
-    static let background = Color(hex: "#05060F")
-    static let cyan = Color(hex: "#19E7FF")
-    static let magenta = Color(hex: "#FF2BB8")
-    static let lime = Color(hex: "#6BFF4D")
-    static let amber = Color(hex: "#FFC23D")
-    static let violet = Color(hex: "#B14CFF")
-    static let red = Color(hex: "#FF3B48")
-    static let text = Color(hex: "#E7F6FF")
-    static let muted = Color(hex: "#7C8DA8")
-}
-
-struct GlassPanel<Content: View>: View {
-    let accent: Color
-    let cornerRadius: CGFloat
-    let content: Content
-
-    init(accent: Color = AppPalette.cyan, cornerRadius: CGFloat = 18,
-         @ViewBuilder content: () -> Content) {
-        self.accent = accent
-        self.cornerRadius = cornerRadius
-        self.content = content()
-    }
-
-    var body: some View {
-        content
-            .padding(16)
-            .background(
-                RoundedRectangle(cornerRadius: cornerRadius)
-                    .fill(Color.white.opacity(0.055))
-                    .background(.ultraThinMaterial)
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: cornerRadius)
-                    .stroke(accent.opacity(0.38), lineWidth: 1.2)
-            )
-            .shadow(color: accent.opacity(0.16), radius: 14)
-    }
-}
-
-struct NeonButton: View {
-    let title: String
-    let subtitle: String?
-    let symbol: String?
-    let accent: Color
-    let action: () -> Void
-
-    init(title: String, subtitle: String? = nil, symbol: String? = nil,
-         accent: Color = AppPalette.cyan, action: @escaping () -> Void) {
-        self.title = title
-        self.subtitle = subtitle
-        self.symbol = symbol
-        self.accent = accent
-        self.action = action
-    }
-
-    var body: some View {
-        Button(action: action) {
-            HStack(spacing: 12) {
-                if let symbol {
-                    Image(systemName: symbol)
-                        .font(.title3.weight(.semibold))
-                        .frame(width: 26)
-                }
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(title)
-                        .font(.system(.headline, design: .monospaced))
-                        .foregroundColor(AppPalette.text)
-                    if let subtitle {
-                        Text(subtitle)
-                            .font(.system(.caption, design: .monospaced))
-                            .foregroundColor(AppPalette.muted)
-                    }
-                }
-                Spacer()
-                Image(systemName: "chevron.right")
-                    .font(.caption.weight(.bold))
-                    .foregroundColor(accent)
-            }
-            .padding(.vertical, 12)
-            .padding(.horizontal, 14)
-            .background(
-                RoundedRectangle(cornerRadius: 12)
-                    .fill(accent.opacity(0.10))
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: 12)
-                    .stroke(accent.opacity(0.55), lineWidth: 1)
-            )
-        }
-        .buttonStyle(.plain)
-    }
-}
-
+// 故障风霓虹标题
 struct GlitchTitle: View {
     let text: String
-    let size: CGFloat
-    @State private var phase: CGFloat = 0
-
-    init(_ text: String, size: CGFloat = 42) {
-        self.text = text
-        self.size = size
-    }
+    var size: CGFloat = 34
+    var color: Color = .white
 
     var body: some View {
         ZStack {
             Text(text)
                 .font(.system(size: size, weight: .black, design: .monospaced))
-                .foregroundColor(AppPalette.magenta)
-                .offset(x: -2 + phase, y: 1)
-                .opacity(0.75)
+                .foregroundColor(color.opacity(0.55))
+                .offset(x: -2, y: 1)
             Text(text)
                 .font(.system(size: size, weight: .black, design: .monospaced))
-                .foregroundColor(AppPalette.cyan)
-                .offset(x: 2 - phase, y: -1)
-                .opacity(0.75)
+                .foregroundColor(AppColors.cyan.opacity(0.55))
+                .offset(x: 2, y: -1)
             Text(text)
                 .font(.system(size: size, weight: .black, design: .monospaced))
-                .foregroundColor(AppPalette.text)
-                .shadow(color: AppPalette.cyan.opacity(0.9), radius: 12)
-        }
-        .onAppear {
-            withAnimation(.easeInOut(duration: 0.16).repeatForever(autoreverses: true)) {
-                phase = 3
-            }
+                .foregroundColor(color)
         }
     }
 }
 
+// 霓虹按钮
+struct NeonButton: View {
+    let title: String
+    var symbol: String? = nil
+    var accent: Color = AppColors.cyan
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 8) {
+                if let symbol { Image(systemName: symbol) }
+                Text(title)
+                    .font(.system(size: 15, weight: .black, design: .monospaced))
+            }
+            .foregroundColor(.white)
+            .padding(.horizontal, 22)
+            .padding(.vertical, 13)
+            .background(
+                RoundedRectangle(cornerRadius: 14)
+                    .fill(accent.opacity(0.22))
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 14)
+                    .stroke(accent, lineWidth: 1.5)
+            )
+            .shadow(color: accent.opacity(0.45), radius: 10)
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+// 数据胶囊
+struct StatChip: View {
+    let title: String
+    let value: String
+    var accent: Color = AppColors.cyan
+
+    var body: some View {
+        VStack(spacing: 2) {
+            Text(title)
+                .font(.system(size: 8, weight: .bold, design: .monospaced))
+                .foregroundColor(AppColors.muted)
+            Text(value)
+                .font(.system(size: 15, weight: .black, design: .monospaced))
+                .foregroundColor(accent)
+        }
+        .padding(.horizontal, 10)
+        .padding(.vertical, 5)
+        .background(Color.white.opacity(0.06))
+        .cornerRadius(10)
+    }
+}
+
+// 霓虹进度条
 struct NeonProgress: View {
     let value: Double
-    let accent: Color
-    let height: CGFloat
+    var accent: Color = AppColors.cyan
+    var height: CGFloat = 7
 
     var body: some View {
         GeometryReader { geo in
             ZStack(alignment: .leading) {
+                Capsule().fill(Color.white.opacity(0.10))
                 Capsule()
-                    .fill(Color.white.opacity(0.10))
-                Capsule()
-                    .fill(LinearGradient(colors: [accent.opacity(0.55), accent],
-                                         startPoint: .leading, endPoint: .trailing))
-                    .frame(width: geo.size.width * CGFloat(min(1, max(0, value))))
-                    .shadow(color: accent, radius: 8)
+                    .fill(accent)
+                    .frame(width: geo.size.width * CGFloat(max(0, min(1, value))))
+                    .shadow(color: accent.opacity(0.6), radius: 6)
             }
-            .frame(height: height)
         }
         .frame(height: height)
     }
 }
 
-struct StatChip: View {
-    let title: String
-    let value: String
-    let accent: Color
+// 金币胶囊
+struct CoinPill: View {
+    let value: Int
+    var compact: Bool = false
 
     var body: some View {
-        VStack(spacing: 2) {
-            Text(title)
-                .font(.system(size: 9, weight: .bold, design: .monospaced))
-                .foregroundColor(AppPalette.muted)
-            Text(value)
-                .font(.system(size: 17, weight: .bold, design: .monospaced))
-                .foregroundColor(accent)
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
+        HStack(spacing: 6) {
+            Image(systemName: "yensign.circle.fill")
+                .foregroundColor(AppColors.goldDark)
+            Text("\(value)")
+                .font(.system(size: compact ? 13 : 15, weight: .black, design: .monospaced))
+                .foregroundColor(.white)
         }
-        .frame(minWidth: 62)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 6)
+        .background(Color.black.opacity(0.28))
+        .cornerRadius(16)
     }
 }

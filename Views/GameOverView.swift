@@ -2,63 +2,29 @@ import Foundation
 import SwiftUI
 
 struct GameOverView: View {
-    @ObservedObject var state: GameState
-    let mode: GameMode
+    let score: Int
     let onRestart: () -> Void
-    let onMenu: () -> Void
+    let onClose: () -> Void
 
     var body: some View {
         ZStack {
-            LinearGradient(colors: [Color(hex: "#120620"), AppPalette.background, Color(hex: "#04121E")],
-                           startPoint: .top, endPoint: .bottom).ignoresSafeArea()
-            RadialGradient(colors: [AppPalette.magenta.opacity(0.20), .clear],
-                           center: .top, startRadius: 10, endRadius: 420).ignoresSafeArea()
-
-            VStack(spacing: 18) {
-                Spacer()
-                GlitchTitle("GAME OVER", size: 36)
-                Text(mode.englishTitle + " · " + mode.title)
-                    .font(.system(size: 11, weight: .bold, design: .monospaced))
-                    .foregroundColor(mode.accentColor)
-
-                GlassPanel(accent: AppPalette.cyan) {
-                    VStack(spacing: 14) {
-                        resultRow(title: "本局得分", value: String(format: "%06d", state.score), accent: AppPalette.text)
-                        Divider().background(AppPalette.cyan.opacity(0.25))
-                        resultRow(title: "历史最高", value: String(format: "%06d", state.finalBest), accent: AppPalette.amber)
-                        if state.isNewBest {
-                            Text("NEW HIGH SCORE")
-                                .font(.system(size: 10, weight: .black, design: .monospaced))
-                                .foregroundColor(AppPalette.lime)
-                                .shadow(color: AppPalette.lime, radius: 8)
-                        }
-                        Divider().background(AppPalette.cyan.opacity(0.25))
-                        resultRow(title: "最高连击", value: "x\(state.maxCombo)", accent: AppPalette.magenta)
-                        resultRow(title: "赚取点数", value: "+\(state.finalCredits) CR", accent: AppPalette.lime)
-                        if mode == .bossRaid {
-                            resultRow(title: "抵达阶段", value: "PHASE \(state.bossPhase)", accent: AppPalette.violet)
-                        }
-                    }
-                }
-
-                NeonButton(title: "再来一局", symbol: "arrow.clockwise", accent: AppPalette.cyan, action: onRestart)
-                NeonButton(title: "返回主菜单", symbol: "house.fill", accent: AppPalette.violet, action: onMenu)
-                Spacer()
+            Color.black.opacity(0.7).ignoresSafeArea()
+            VStack(spacing: 20) {
+                GlitchTitle("GAME OVER", size: 30, color: AppColors.red)
+                Text("本局得分")
+                    .font(.system(size: 13, design: .monospaced))
+                    .foregroundColor(.white.opacity(0.7))
+                Text("\(score)")
+                    .font(.system(size: 48, weight: .black, design: .monospaced))
+                    .foregroundColor(AppColors.gold)
+                NeonButton(title: "再来一局", symbol: "arrow.clockwise", accent: AppColors.cyan, action: onRestart)
+                Button("返回首页", action: onClose)
+                    .foregroundColor(.white.opacity(0.7))
+                    .font(.system(size: 13))
             }
-            .padding(.horizontal, 20)
-        }
-        .onAppear { SynthSoundManager.shared.play(.achievement, volume: 0.4) }
-    }
-
-    private func resultRow(title: String, value: String, accent: Color) -> some View {
-        HStack {
-            Text(title)
-                .font(.system(size: 11, design: .monospaced))
-                .foregroundColor(AppPalette.muted)
-            Spacer()
-            Text(value)
-                .font(.system(size: 16, weight: .black, design: .monospaced))
-                .foregroundColor(accent)
+            .padding(30)
+            .background(RoundedRectangle(cornerRadius: 22).fill(AppColors.purpleDeep))
+            .padding(30)
         }
     }
 }

@@ -2,82 +2,46 @@ import Foundation
 import SwiftUI
 
 struct AchievementsView: View {
-    @ObservedObject var manager = GameManager.shared
-    @Environment(\.dismiss) private var dismiss
+    let items: [Achievement] = [
+        Achievement(id: "a1", name: "初次发射", desc: "完成第一次弹珠发射", symbol: "rocket.fill"),
+        Achievement(id: "a2", name: "倍率达人", desc: "单发命中 x20 以上倍率", symbol: "star.fill"),
+        Achievement(id: "a3", name: "金币收藏家", desc: "累计获得 10000 金币", symbol: "yensign.circle.fill"),
+        Achievement(id: "a4", name: "常客", desc: "累计游玩 50 局", symbol: "trophy.fill"),
+    ]
 
     var body: some View {
         ZStack {
-            AppPalette.background.ignoresSafeArea()
-            LinearGradient(colors: [AppPalette.amber.opacity(0.13), .clear],
-                           startPoint: .top, endPoint: .center).ignoresSafeArea()
-
-            VStack(spacing: 14) {
-                HStack {
-                    Button { dismiss() } label: {
-                        Image(systemName: "chevron.left")
-                            .font(.title3.weight(.bold))
-                            .foregroundColor(AppPalette.cyan)
-                    }
-                    Spacer()
-                    Text("任务成就").font(.system(size: 18, weight: .black, design: .monospaced))
-                    Spacer()
-                    Text("\(manager.credits) CR")
-                        .font(.system(size: 11, weight: .bold, design: .monospaced))
-                        .foregroundColor(AppPalette.amber)
-                }
-
-                Text("已达成 \(manager.unlockedAchievements.count)/\(Achievement.all.count) · 待领取 \(manager.unlockedAchievements.count - manager.claimedAchievements.count)")
-                    .font(.system(size: 10, design: .monospaced))
-                    .foregroundColor(AppPalette.muted)
-
-                ScrollView {
-                    LazyVStack(spacing: 10) {
-                        ForEach(Achievement.all) { achievement in
-                            let unlocked = manager.unlockedAchievements.contains(achievement.id)
-                            let claimed = manager.claimedAchievements.contains(achievement.id)
-                            GlassPanel(accent: unlocked && !claimed ? AppPalette.amber :
-                                       unlocked ? AppPalette.lime : AppPalette.muted, cornerRadius: 14) {
-                                HStack(spacing: 12) {
-                                    Image(systemName: achievement.symbol)
-                                        .font(.title2)
-                                        .foregroundColor(unlocked ? AppPalette.amber : AppPalette.muted)
-                                        .frame(width: 32)
-                                    VStack(alignment: .leading, spacing: 3) {
-                                        Text(achievement.title)
-                                            .font(.system(size: 13, weight: .bold, design: .monospaced))
-                                            .foregroundColor(unlocked ? AppPalette.text : AppPalette.muted)
-                                        Text(achievement.detail)
-                                            .font(.system(size: 10, design: .monospaced))
-                                            .foregroundColor(AppPalette.muted)
-                                    }
-                                    Spacer()
-                                    Button {
-                                        if manager.claimAchievement(achievement.id) {
-                                            SynthSoundManager.shared.play(.achievement)
-                                        }
-                                    } label: {
-                                        Text(claimed ? "已领取" : unlocked ? "+\(achievement.reward) CR" : "未达成")
-                                            .font(.system(size: 10, weight: .bold, design: .monospaced))
-                                            .padding(.horizontal, 10).padding(.vertical, 7)
-                                            .background(claimed ? Color.white.opacity(0.06) :
-                                                        unlocked ? AppPalette.amber.opacity(0.18) : Color.clear)
-                                            .foregroundColor(claimed ? AppPalette.muted :
-                                                             unlocked ? AppPalette.amber : AppPalette.muted)
-                                            .cornerRadius(8)
-                                            .overlay(RoundedRectangle(cornerRadius: 8)
-                                                .stroke(unlocked && !claimed ? AppPalette.amber.opacity(0.6) : Color.clear))
-                                    }
-                                    .buttonStyle(.plain)
-                                    .disabled(!unlocked || claimed)
-                                }
+            LinearGradient(colors: [AppColors.purpleTop, AppColors.purpleBottom],
+                           startPoint: .top, endPoint: .bottom)
+                .ignoresSafeArea()
+            ScrollView {
+                VStack(spacing: 12) {
+                    ForEach(items) { item in
+                        HStack(spacing: 14) {
+                            Image(systemName: item.symbol)
+                                .font(.system(size: 26))
+                                .foregroundColor(AppColors.gold)
+                                .frame(width: 44, height: 44)
+                                .background(Color.white.opacity(0.15))
+                                .cornerRadius(12)
+                            VStack(alignment: .leading, spacing: 3) {
+                                Text(item.name)
+                                    .font(.system(size: 15, weight: .bold))
+                                    .foregroundColor(.white)
+                                Text(item.desc)
+                                    .font(.system(size: 12))
+                                    .foregroundColor(.white.opacity(0.65))
                             }
+                            Spacer()
                         }
+                        .padding(14)
+                        .background(Color.white.opacity(0.10))
+                        .cornerRadius(14)
                     }
-                    .padding(.bottom, 20)
                 }
+                .padding(16)
             }
-            .padding(.horizontal, 16)
-            .padding(.top, 10)
+            .navigationTitle("成就")
         }
     }
 }
